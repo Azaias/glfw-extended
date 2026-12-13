@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "glfw-extended"
-version = "0.1.0"
+version = "0.1.1"
 description = "Python bindings for TheCherno's GLFW fork with custom titlebar support"
 readme = "README.md"
 license = "MIT"
@@ -31,7 +31,7 @@ classifiers = [
 
 [project.urls]
 "Homepage" = "https://github.com/Azaias/glfw-extended"
-"GLFW Fork" = "https://github.com/TheCherno/glfw"
+"GLFW Fork" = "https://github.com/Azaias/glfw"
 "Original pyGLFW" = "https://github.com/FlorianRhiem/pyGLFW"
 
 [tool.setuptools.packages.find]

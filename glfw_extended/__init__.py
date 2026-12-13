@@ -16,7 +16,7 @@ from __future__ import unicode_literals
 __author__ = 'Izaiah Meyer'
 __copyright__ = 'Copyright (c) 2025 Izaiah Meyer'
 __license__ = 'MIT'
-__version__ = '0.1.0'
+__version__ = '0.1.1'
 
 # By default, GLFW errors will be handled by a pre-defined error callback.
 # Depending on the value of ERROR_REPORTING, this callback will:

@@ -56,7 +56,42 @@ glfw.terminate()
 
 ## Platform Support
 
-Currently Windows-only (includes pre-built `glfw3.dll` from TheCherno's fork).
+Currently Windows x64 only. The bundled `glfw3.dll` is a modified build of TheCherno's fork.
+
+## Rebuilding the Windows DLL
+
+The bundled DLL is built from [Azaias/glfw at `a107d358`](https://github.com/Azaias/glfw/commit/a107d3582f0a674354d36f11904f665cc208d8e1).
+With a custom title bar, activating or deactivating a window no longer triggers a title bar
+hit test. Changing `GLFW_DECORATED` also leaves `GLFW_TITLEBAR` unchanged.
+
+Run in PowerShell from this repository with Visual Studio 2022 C++ tools and CMake, using
+fresh sibling directories. The commands run a hidden-window regression test before copying the DLL.
+
+```powershell
+git clone --no-checkout https://github.com/Azaias/glfw.git ../glfw
+if ($LASTEXITCODE) { throw 'Use a fresh source directory' }
+git -C ../glfw switch --detach a107d3582f0a674354d36f11904f665cc208d8e1
+if ($LASTEXITCODE) { throw 'Checkout failed' }
+cmake -S ../glfw -B ../glfw-build-x64 -G "Visual Studio 17 2022" -A x64 `
+    -DBUILD_SHARED_LIBS=ON -DGLFW_BUILD_TESTS=ON -DGLFW_BUILD_EXAMPLES=OFF `
+    -DGLFW_BUILD_DOCS=OFF -DGLFW_INSTALL=OFF -DCMAKE_SHARED_LINKER_FLAGS=/Brepro
+if ($LASTEXITCODE) { throw 'Configuration failed' }
+cmake --build ../glfw-build-x64 --config Release --target win32-titlebar --parallel 4
+if ($LASTEXITCODE) { throw 'Build failed' }
+$release = (Resolve-Path ../glfw-build-x64/src/Release).Path
+$savedPath = $env:Path
+try {
+    $env:Path = "$release;$savedPath"
+    & ../glfw-build-x64/tests/Release/win32-titlebar.exe
+    if ($LASTEXITCODE) { throw 'Title bar test failed' }
+    Copy-Item -LiteralPath "$release/glfw3.dll" -Destination ./glfw_extended/glfw3.dll
+} finally {
+    $env:Path = $savedPath
+}
+```
+
+Bundled DLL SHA-256 (MSVC 19.44.35219, Windows SDK 10.0.26100.0, CMake 3.25.1):
+`4d66d8c658defe8243b3daa318c53f85615843bd4667d1cd2fabfb5ab36e779b`.
 
 ## Note on Import Name
 
